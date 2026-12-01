@@ -5,6 +5,7 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     OneToMany,
+    type Relation,
 } from 'typeorm';
 
 import { Account } from '../../accounts/entities/account.entity.js';
@@ -27,15 +28,15 @@ export class User {
 
     // One User has many Accounts
     @OneToMany(() => Account, (account) => account.user)
-    accounts: Account[];
+    accounts: Relation<Account[]>;
 
     // One User has many Categories
     @OneToMany(() => Category, (category) => category.user)
-    categories: Category[];
+    categories: Relation<Category[]>;
 
     // One User has many Budgets
     @OneToMany(() => Budget, (budget) => budget.user)
-    budgets: Budget[];
+    budgets: Relation<Budget[]>;
 
     @CreateDateColumn()
     createdAt: Date;

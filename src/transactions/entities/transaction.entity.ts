@@ -6,6 +6,7 @@ import {
     UpdateDateColumn,
     ManyToOne,
     JoinColumn,
+    type Relation,
 } from 'typeorm';
 
 import { Account } from '../../accounts/entities/account.entity.js';
@@ -22,14 +23,14 @@ export class Transaction {
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'accountId' })
-    account: Account;
+    account: Relation<Account>;
 
     @ManyToOne(() => Category, (category) => category.transactions, {
         nullable: false,
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'categoryId' })
-    category: Category;
+    category: Relation<Category>;
 
     @Column({
         type: 'enum',

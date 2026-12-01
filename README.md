@@ -1,124 +1,127 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Personal Finance Tracker — Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend aplikasi pengelolaan keuangan pribadi (**Studi Kasus 7 — Personal Finance Tracker**) yang dibangun menggunakan **NestJS**, **TypeORM**, dan **PostgreSQL**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Fitur Utama
 
-## Description
+1. **Users (`/users`)** — Pengelolaan data pengguna (password di-hash dengan `bcrypt` dan tidak pernah dikembalikan dalam response).
+2. **Accounts (`/accounts`)** — Pengelolaan akun keuangan (`CASH`, `BANK`, `E_WALLET`, `OTHER`) beserta perhitungan saldo terkini (`GET /accounts/:id/balance`).
+3. **Categories (`/categories`)** — Pengelolaan kategori pemasukan (`INCOME`) dan pengeluaran (`EXPENSE`) per pengguna.
+4. **Transactions (`/transactions`)** — Pencatatan, daftar, detail, pembaruan, penghapusan, serta ringkasan transaksi (`GET /transactions/summary`) dengan validasi kesesuaian tipe kategori dan kepemilikan pengguna.
+5. **Budgets (`/budgets`)** — Pengelolaan anggaran berdasarkan periode dan kategori (opsional) serta perhitungan **realisasi anggaran** (`GET /budgets/realization` dan `GET /budgets/:id/realization`) dari data transaksi pengeluaran.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Struktur Proyek
 
-## Project setup
-
-```bash
-$ npm install
+```text
+personal_finance_tracker/
+├── docs/
+│   ├── ERD.md                    # Desain database, ERD (Mermaid), dan aturan bisnis
+│   ├── API_SPECIFICATION.md      # Spesifikasi lengkap seluruh endpoint API
+│   └── postman_collection.json   # Postman Collection v2.1 siap impor
+├── src/
+│   ├── common/enums/             # Enum AccountType & TransactionType
+│   ├── users/                    # Modul Users (entity, dto, service, controller, spec)
+│   ├── accounts/                 # Modul Accounts (entity, dto, service, controller, spec)
+│   ├── categories/               # Modul Categories (entity, dto, service, controller, spec)
+│   ├── transactions/             # Modul Transactions (entity, dto, service, controller, spec)
+│   ├── budgets/                  # Modul Budgets (entity, dto, service, controller, spec)
+│   ├── app.module.ts             # Konfigurasi ConfigModule, TypeOrmModule, & modul fitur
+│   └── main.ts                   # Bootstrap NestJS & Global ValidationPipe
+├── docker-compose.yml            # Container PostgreSQL 16
+├── .env.example                  # Template environment variables
+└── package.json
 ```
 
-## Compile and run the project
+## Prasyarat
+
+- **Node.js** v20+ dan **npm**
+- **Docker** & **Docker Compose** (atau PostgreSQL 16 lokal)
+
+## Instalasi & Menjalankan Aplikasi
+
+### 1. Clone & Install Dependency
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Konfigurasi Environment Variables
+
+Salin file `.env.example` menjadi `.env`:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+Isi konfigurasi default (sesuai `docker-compose.yml`):
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```env
+PORT=3000
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=superadmin1234
+DB_NAME=my_finance_tracker
+DB_SYNCHRONIZE=true
+```
+
+Konfigurasi environment divalidasi otomatis saat startup menggunakan `Joi` di `src/app.module.ts`.
+
+### 3. Menjalankan Database PostgreSQL (Docker)
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker compose up -d
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
+Untuk memastikan container berjalan:
 
 ```bash
-$ npm install @nestjs/observe
+docker compose ps
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
+### 4. Sinkronisasi / Migrasi Schema Database
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Pada mode development (`DB_SYNCHRONIZE=true`), TypeORM secara otomatis membuat dan menyinkronkan 5 tabel beserta foreign key (`users`, `accounts`, `categories`, `transactions`, `budgets`) saat aplikasi dijalankan pertama kali (`autoLoadEntities: true`).
 
-## Resources
+> Untuk lingkungan produksi, ubah `DB_SYNCHRONIZE=false` dan kelola perubahan skema melalui TypeORM Migrations.
 
-Check out a few resources that may come in handy when working with NestJS:
+### 5. Menjalankan Aplikasi
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+# Development (watch mode)
+npm run start:dev
 
-## Support
+# Build production
+npm run build
+npm run start:prod
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Aplikasi akan berjalan di `http://localhost:3000`.
 
-## Stay in touch
+## Pengujian
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Unit Test & Linter
 
-## License
+```bash
+# Menjalankan seluruh unit test (Vitest)
+npm test
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+# Memeriksa linter (Oxlint)
+npm run lint
+
+# Build TypeScript
+npm run build
+```
+
+### Pengujian API dengan Postman
+
+1. Pastikan PostgreSQL dan server NestJS (`npm run start:dev`) sudah berjalan.
+2. Impor file [`docs/postman_collection.json`](./docs/postman_collection.json) ke Postman.
+3. Jalankan folder secara berurutan (`1. Users` → `7. Cleanup`) atau gunakan **Collection Runner**. Variabel seperti `userId`, `accountId`, `expenseCategoryId`, `incomeCategoryId`, `transactionId`, dan `budgetId` akan terisi otomatis oleh test script Postman.
+
+## Dokumentasi Lengkap
+
+- **ERD & Aturan Bisnis:** [`docs/ERD.md`](./docs/ERD.md)
+- **API Specification:** [`docs/API_SPECIFICATION.md`](./docs/API_SPECIFICATION.md)
+- **Postman Collection:** [`docs/postman_collection.json`](./docs/postman_collection.json)

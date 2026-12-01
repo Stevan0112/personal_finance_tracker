@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
 import { User } from './entities/user.entity.js';
@@ -31,7 +31,8 @@ export class UsersService {
         );
 
         const user = this.usersRepository.create({
-            ...createUserDto,
+            name: createUserDto.name,
+            email: createUserDto.email,
             password: hashedPassword,
         });
 
@@ -82,16 +83,15 @@ export class UsersService {
             }
         }
 
-        const updateData = { ...updateUserDto };
-
-        if (updateData.password) {
-            updateData.password = await bcrypt.hash(
-                updateData.password,
-                10,
-            );
+        if (updateUserDto.name !== undefined) {
+            user.name = updateUserDto.name;
         }
-
-        Object.assign(user, updateData);
+        if (updateUserDto.email !== undefined) {
+            user.email = updateUserDto.email;
+        }
+        if (updateUserDto.password !== undefined) {
+            user.password = await bcrypt.hash(updateUserDto.password, 10);
+        }
 
         const updatedUser = await this.usersRepository.save(user);
 
@@ -108,7 +108,16 @@ export class UsersService {
             throw new NotFoundException('User tidak ditemukan');
         }
 
-        await this.usersRepository.remove(user);
+        try {
+            await this.usersRepository.remove(user);
+        } catch (error) {
+            if (this.isForeignKeyConstraintError(error)) {
+                throw new ConflictException(
+                    'User tidak dapat dihapus karena masih memiliki account, category, atau budget',
+                );
+            }
+            throw error;
+        }
 
         return {
             message: 'User berhasil dihapus',
@@ -117,7 +126,15 @@ export class UsersService {
 
     // Menghilangkan password dari response
     private removePassword(user: User) {
-        const { password, ...result } = user;
+        const { password: _password, ...result } = user;
         return result;
+    }
+
+    private isForeignKeyConstraintError(error: unknown): boolean {
+        if (!(error instanceof QueryFailedError)) {
+            return false;
+        }
+        const driverError = error.driverError as { code?: string } | undefined;
+        return driverError?.code === '23503';
     }
 }

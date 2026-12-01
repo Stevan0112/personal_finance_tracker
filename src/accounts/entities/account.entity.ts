@@ -7,6 +7,7 @@ import {
     ManyToOne,
     OneToMany,
     JoinColumn,
+    type Relation,
 } from 'typeorm';
 
 import { User } from '../../users/entities/user.entity.js';
@@ -48,11 +49,11 @@ export class Account {
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'userId' })
-    user: User;
+    user: Relation<User>;
 
     // One Account has many Transactions
     @OneToMany(() => Transaction, (transaction) => transaction.account)
-    transactions: Transaction[];
+    transactions: Relation<Transaction[]>;
 
     @CreateDateColumn()
     createdAt: Date;

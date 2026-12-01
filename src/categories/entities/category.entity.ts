@@ -7,6 +7,7 @@ import {
     ManyToOne,
     OneToMany,
     JoinColumn,
+    type Relation,
 } from 'typeorm';
 
 import { User } from '../../users/entities/user.entity.js';
@@ -37,15 +38,15 @@ export class Category {
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'userId' })
-    user: User;
+    user: Relation<User>;
 
     // One Category can be used by many Transactions
     @OneToMany(() => Transaction, (transaction) => transaction.category)
-    transactions: Transaction[];
+    transactions: Relation<Transaction[]>;
 
     // One Category can be associated with many Budgets
     @OneToMany(() => Budget, (budget) => budget.category)
-    budgets: Budget[];
+    budgets: Relation<Budget[]>;
 
     @CreateDateColumn()
     createdAt: Date;

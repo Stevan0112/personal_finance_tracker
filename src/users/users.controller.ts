@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    Post,
+    Body,
+    Param,
+    Patch,
+    Delete,
+    ParseUUIDPipe,
+} from '@nestjs/common';
 
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -30,7 +39,7 @@ export class UsersController {
 
     // GET /users/:id
     @Get(':id')
-    async findOne(@Param('id') id: string) {
+    async findOne(@Param('id', ParseUUIDPipe) id: string) {
         return {
             success: true,
             message: 'Data user berhasil ditemukan',
@@ -41,7 +50,7 @@ export class UsersController {
     // PATCH /users/:id
     @Patch(':id')
     async update(
-        @Param('id') id: string,
+        @Param('id', ParseUUIDPipe) id: string,
         @Body() updateUserDto: UpdateUserDto,
     ) {
         return {
@@ -53,7 +62,7 @@ export class UsersController {
 
     // DELETE /users/:id
     @Delete(':id')
-    async remove(@Param('id') id: string) {
+    async remove(@Param('id', ParseUUIDPipe) id: string) {
         return {
             success: true,
             message: 'User berhasil dihapus',

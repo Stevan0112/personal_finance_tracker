@@ -6,6 +6,7 @@ import {
     UpdateDateColumn,
     ManyToOne,
     JoinColumn,
+    type Relation,
 } from 'typeorm';
 
 import { User } from '../../users/entities/user.entity.js';
@@ -38,7 +39,7 @@ export class Budget {
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'userId' })
-    user: User;
+    user: Relation<User>;
 
     // A Budget can optionally belong to one Category
     @ManyToOne(() => Category, (category) => category.budgets, {
@@ -46,7 +47,7 @@ export class Budget {
         onDelete: 'RESTRICT',
     })
     @JoinColumn({ name: 'categoryId' })
-    category: Category | null;
+    category: Relation<Category> | null;
 
     @CreateDateColumn()
     createdAt: Date;
